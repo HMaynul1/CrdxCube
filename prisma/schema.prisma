@@ -1,0 +1,134 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id                 String       @id @default(cuid())
+  email              String       @unique
+  username           String       @unique
+  passwordHash       String
+  displayName        String?
+  avatar             String?
+  isEmailVerified    Boolean      @default(false)
+  isTwoFactorEnabled Boolean      @default(false)
+  twoFactorSecret    String?
+  credentials        Credential[]
+  apiTokens          ApiToken[]
+  recoveryCodes      RecoveryCode[]
+  auditLogs          AuditLog[]
+  themePreference    String       @default("system")
+  accentColor        String       @default("violet")
+  role               UserRole     @default(USER)
+  createdAt          DateTime     @default(now())
+  updatedAt          DateTime     @updatedAt
+
+  @@index([email, username])
+}
+
+enum UserRole {
+  USER
+  PREMIUM
+  ADMIN
+  CREATOR
+}
+
+model Credential {
+  id               String           @id @default(cuid())
+  userId           String
+  user             User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category         CredentialType
+  title            String
+  description      String?
+  url              String?
+  username         String?
+  email            String?
+  password         String?
+  token            String?
+  apiKey           String?
+  apiSecret        String?
+  accessToken      String?
+  refreshToken     String?
+  clientId         String?
+  clientSecret     String?
+  privateKey       String?
+  publicKey        String?
+  certificate      String?
+  pin              String?
+  connectionString String?
+  webhookUrl       String?
+  customFields     Json?
+  tags             String[]
+  folder           String?
+  isFavorite       Boolean          @default(false)
+  strength         PasswordStrength?
+  expiresAt        DateTime?
+  lastUsed         DateTime?
+  encryptionIv     String?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  @@index([userId, category])
+  @@index([userId, folder])
+}
+
+enum CredentialType {
+  PASSWORD
+  API_KEY
+  TOKEN
+  DATABASE
+  SSH_KEY
+  CLOUD_KEY
+  PAYMENT_KEY
+  OAUTH_CREDENTIAL
+  CERTIFICATE
+  WEBHOOK
+  LICENSE
+  CUSTOM
+}
+
+enum PasswordStrength {
+  WEAK
+  FAIR
+  STRONG
+  VERY_STRONG
+}
+
+model ApiToken {
+  id          String    @id @default(cuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name        String
+  token       String    @unique
+  permissions String[]
+  lastUsed    DateTime?
+  expiresAt   DateTime?
+  isRevoked   Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+}
+
+model RecoveryCode {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  code      String
+  isUsed    Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  action    String
+  details   Json?
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
+}

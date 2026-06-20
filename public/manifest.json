@@ -1,0 +1,19 @@
+{
+  "name": "CredVault Pro",
+  "short_name": "CredVault",
+  "description": "Secure encrypted credential vault for developers",
+  "start_url": "/vault",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0a0e1a",
+  "theme_color": "#7c3aed",
+  "categories": ["productivity", "utilities", "security"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ],
+  "shortcuts": [
+    { "name": "My Vault", "url": "/vault", "description": "Open credential vault" },
+    { "name": "Add Credential", "url": "/vault?add=true", "description": "Add new credential" }
+  ]
+}
